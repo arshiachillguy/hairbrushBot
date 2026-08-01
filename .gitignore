@@ -8,6 +8,11 @@ myEnv/
 
 # Environment variables
 .env
+.zed
+
+# Session files
+*.session
+*.session-journal
 
 ### Eclipse ###
 .apt_generated
@@ -33,3 +38,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+__pycache__/
+*.py[cod]
