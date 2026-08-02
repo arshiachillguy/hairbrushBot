@@ -6,7 +6,7 @@ from handlers import register_handlers, topics_handlers
 from telethon import TelegramClient
 
 logging.basicConfig(
-    format="[%s(levelname) %(asctime)s] %(name)s: %(message)s", level=logging.WARNING
+    format="[%(levelname)s %(asctime)s] %(name)s: %(message)s", level=logging.WARNING
 )
 
 load_dotenv()
@@ -30,16 +30,22 @@ if my_chat_id_str is None:
 api_id = int(api_id_str)
 my_chat_id = int(my_chat_id_str)
 
-client = TelegramClient("bot", api_id, api_hash)
-client.start(bot_token=bot_token)
+bot_client = TelegramClient("bot", api_id, api_hash)
 
-register_handlers(client)
-topics_handlers(client)
+# user client *(I know this comment means nothing but shit)
+user_client = TelegramClient("user_session", api_id, api_hash)
+
+bot_client.start(bot_token=bot_token)
+user_client.start()
+
+
+register_handlers(bot_client)
+topics_handlers(bot_client,user_client)
 
 
 async def send_startup_message():
-    await client.send_message(my_chat_id, "bot started ")
+    await bot_client.send_message(my_chat_id, "bot started ")
 
 
-client.loop.run_until_complete(send_startup_message())
-client.run_until_disconnected()
+bot_client.loop.run_until_complete(send_startup_message())
+bot_client.run_until_disconnected()
