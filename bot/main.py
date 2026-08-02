@@ -6,18 +6,18 @@ from handlers import register_handlers, topics_handlers
 from telethon import TelegramClient
 
 logging.basicConfig(
-    format="[%s(levelname) %(asctime)s] %(name)s: %(message)s", level=logging.WARNING
+    format="[%(levelname)s %(asctime)s] %(name)s: %(message)s", level=logging.WARNING
 )
 
 load_dotenv()
 
-## read form .env file 
+## read form .env file
 api_id_str = os.getenv("API_ID")
 api_hash = os.getenv("API_HASH")
 bot_token = os.getenv("BOT_TOKEN")
 my_chat_id_str = os.getenv("MY_CHAT_ID")
 
-## check we have .env file or not 
+## check we have .env file or not
 if api_id_str is None:
     raise ValueError("api_id_str isn in .env file.")
 if api_hash is None:
@@ -30,16 +30,23 @@ if my_chat_id_str is None:
 api_id = int(api_id_str)
 my_chat_id = int(my_chat_id_str)
 
-client = TelegramClient("bot", api_id, api_hash)
-client.start(bot_token=bot_token)
+bot_client = TelegramClient("bot", api_id, api_hash)
 
-register_handlers(client)
-topics_handlers(client)
+user_client = TelegramClient("user_session", api_id, api_hash)
+
+# Bot_client uses bot token,
+# while user_client uses a personal Telegram session
+bot_client.start(bot_token=bot_token)
+user_client.start()
+
+
+register_handlers(bot_client)
+topics_handlers(bot_client, user_client)
 
 
 async def send_startup_message():
-    await client.send_message(my_chat_id, "bot started ")
+    await bot_client.send_message(my_chat_id, "bot started ")
 
 
-client.loop.run_until_complete(send_startup_message())
-client.run_until_disconnected()
+bot_client.loop.run_until_complete(send_startup_message())
+bot_client.run_until_disconnected()
