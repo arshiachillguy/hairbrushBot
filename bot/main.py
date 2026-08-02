@@ -11,13 +11,13 @@ logging.basicConfig(
 
 load_dotenv()
 
-## read form .env file 
+## read form .env file
 api_id_str = os.getenv("API_ID")
 api_hash = os.getenv("API_HASH")
 bot_token = os.getenv("BOT_TOKEN")
 my_chat_id_str = os.getenv("MY_CHAT_ID")
 
-## check we have .env file or not 
+## check we have .env file or not
 if api_id_str is None:
     raise ValueError("api_id_str isn in .env file.")
 if api_hash is None:
@@ -41,7 +41,7 @@ user_client.start()
 
 
 register_handlers(bot_client)
-topics_handlers(bot_client,user_client)
+topics_handlers(bot_client, user_client)
 
 
 async def send_startup_message():
