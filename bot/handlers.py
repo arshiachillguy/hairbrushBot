@@ -21,31 +21,25 @@ def topics_handlers(bot_client: TelegramClient,user_client: TelegramClient):
             buttons=[
                 [Button.inline("جنگ", data="t_war")],
                 [Button.inline("بیتکوین", data="t_BTC")],
-                [Button.inline("تکنولوژی", data="t_technologie")],
-                [Button.inline("هوش مصنوعی", data="t_ai")]
+                [Button.inline("تکنولوژی", data="t_tech")],
+                [Button.inline("هوش مصنوعی", data="t_ai")],
+                [Button.inline("فوتبال", data="t_football")],
+                [Button.inline("فرمول1", data="t_f1")]
             ],
         )
 
-    @bot_client.on(events.CallbackQuery(data=b"t_war"))
-    async def war_callback(event):
+    # whenever recieved query data started with pattern like that, callback will happen
+    @bot_client.on(events.CallbackQuery(pattern=b"t_"))
+    async def topic_callback(event):
         await event.answer()
 
-
-        channel = CHANNELS["t_war"]["source"]
-
-
-        posts = await get_last_posts(
-            user_client,
-            channel,
-            10
-        )
-
-
-        text = "\n\n".join(posts)
-
-
-        await event.respond(text)
+        # converts byte to str
+        topic_id = event.data.decode("utf-8")
         
-    # async def war_callback(event):
-    #    await event.answer()
-    #    await event.respond("اخبار رو میزاریم  اینجا  فعلا خالیه پس نگرانی نداریم ماچ ")
+        channel = CHANNELS[topic_id]["source"]
+
+        posts = await get_last_posts(user_client, channel, 10)
+
+        #every new post in a new message
+        for post in posts:
+            await event.respond(post)

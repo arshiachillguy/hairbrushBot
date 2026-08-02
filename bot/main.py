@@ -32,9 +32,10 @@ my_chat_id = int(my_chat_id_str)
 
 bot_client = TelegramClient("bot", api_id, api_hash)
 
-# user client *(I know this comment means nothing but shit)
 user_client = TelegramClient("user_session", api_id, api_hash)
 
+# Bot_client uses bot token,
+# while user_client uses a personal Telegram session
 bot_client.start(bot_token=bot_token)
 user_client.start()
 
