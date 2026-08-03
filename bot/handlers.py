@@ -32,7 +32,7 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
     #
     #
 
-    # Main categories 
+    # Main categories
     @bot_client.on(events.NewMessage(pattern="/topics"))
     async def topics_handler(event):
         await event.respond(
@@ -45,7 +45,7 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-    #event     
+    # event
     @bot_client.on(events.CallbackQuery(pattern=b"category_events"))
     async def events_category_handler(event):
         await event.edit(
@@ -56,8 +56,7 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-
-    #economic 
+    # economic
     @bot_client.on(events.CallbackQuery(pattern=b"category_economy"))
     async def economy_category_handler(event):
         await event.edit(
@@ -70,7 +69,7 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-    #sports
+    # sports
     @bot_client.on(events.CallbackQuery(pattern=b"category_sports"))
     async def sports_category_handler(event):
         await event.edit(
@@ -84,7 +83,7 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-    #technology
+    # technology
     @bot_client.on(events.CallbackQuery(pattern=b"category_technology"))
     async def Tech_topic(event):
         await event.edit(
@@ -96,6 +95,7 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
                 [Button.inline("🔙 بازگشت", data="back_topics")],
             ],
         )
+
     # back to the main category
     @bot_client.on(events.CallbackQuery(pattern=b"back_to_categories"))
     async def back_to_categories_handler(event):
@@ -125,25 +125,47 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
         #     for post in posts:
         #         await event.respond(post)
 
-    @bot_client.on(events.CallbackQuery(pattern=b"(events|economy|technology|sports):"))    
+    @bot_client.on(events.CallbackQuery(pattern=b"(events|economy|technology|sports):"))
     async def topic_callback(event):
         await event.answer()
 
         data = event.data.decode("utf-8")
-        
-        #it will separate topic from category 
+
+        # it will separate topic from category
         category_id, topic_id = data.split(":")
 
-        #put them next to eachother in topic 
+        # put them next to eachother in topic
         topic = CHANNELS[category_id]["topics"][topic_id]
 
-        #bring the source of topic we want in above lines 
+        # bring the source of topic we want in above lines
         sources = topic["sources"]
 
-        #show every posts of every channels in one message 
+        with open("forbidden_words.txt", "r", encoding="utf-8") as f:
+            forbidden_words = []
+            for line in f:
+                clean_line = line.strip()
+                forbidden_words.append(clean_line)
+                print(repr(forbidden_words))
+
+        # show every posts of every channels in one message
         for source in sources:
-            print("source :" , source)
+            print("source :", source)
             posts = await get_last_posts(user_client, source, 10)
-            print("posts :" , len(posts))
+            print(f"posts i got from {source} : ", len(posts))
+
             for post in posts:
-                await event.respond(post)
+
+                is_bad = False
+                
+                for word in forbidden_words:
+                    if word in post:
+                        print(repr(word))
+                        is_bad = True
+                        break
+
+                if is_bad == True:
+                    continue
+                else:
+                    await event.respond(post)
+    
+            
