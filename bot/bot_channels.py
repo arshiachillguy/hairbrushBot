@@ -5,8 +5,8 @@ CHANNELS = {
             "war": {
                 "name": "جنگ",
                 "sources": [
-                    "NE_WG",
-                    "FO_RK",
+                    #"NE_WG",
+                    #"FO_RK",
                     "khabari",
                     "Alibk3"
                     # "war_channel_5",
@@ -20,10 +20,10 @@ CHANNELS = {
             "crypto": {
                 "name": "ارز دیجیتال",
                 "sources": [
-                    "analysis_bitcoin",
-                    "Satoshi_GOLD_BTC",
+                    #"analysis_bitcoin",
+                    #"Satoshi_GOLD_BTC",
                     "crypto_shekar",
-                    "SatoshiSchool",
+                    "SatoshiSchool"
                     # "crypto_channel_5",
                 ],
             },
@@ -56,17 +56,17 @@ CHANNELS = {
                 "name": "هوش مصنوعی",
                 "sources": [
                     "ai_deepmind",
-                    "Farda_Ai",
+                    #"Farda_Ai",
                     "Ai_NewsTv",
-                    "ainews_fa",
+                    #"ainews_fa",
                     # "ai_channel_5",
                 ],
             },
             "programming": {
                 "name": "برنامه نویسی ",
                 "sources": [
-                    "devtwitter",
-                    "sourcekade",
+                    #"devtwitter",
+                    #"sourcekade",
                     "OxinCode",
                     "seyed_bax",
                     # "tech_channel_5",
@@ -80,8 +80,8 @@ CHANNELS = {
             "football": {
                 "name": "فوتبال",
                 "sources": [
-                    "madridtvshow",
-                    "AlfaFootBall",
+                    #"madridtvshow",
+                    #"AlfaFootBall",
                     "SportBaadNews",
                     "futballbadtv",
                     # "football_channel_5",
