@@ -14,3 +14,4 @@ async def get_last_posts(user_client: TelegramClient, channel, limit=10):
             posts.append(message.text)
 
     return posts
+    
