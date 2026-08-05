@@ -11,3 +11,4 @@ python-telegram-bot==22.8
 rsa==4.9.1
 ruff==0.16.1
 Telethon==1.44.0
+google-genai==2.16.0
