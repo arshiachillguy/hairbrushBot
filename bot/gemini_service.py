@@ -50,4 +50,4 @@ def summarize_text(client, text: str) -> str:
         return response.text
     except Exception as e:
         print(f"[Gemini Error] {e}")
-        return "Geneni Connection Error. Try Again Later!"
+        return "Gemini Connection Error. Try Again Later!"
