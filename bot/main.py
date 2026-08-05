@@ -1,9 +1,10 @@
 import logging
 import os
+
 from dotenv import load_dotenv
-from telethon import TelegramClient
-from handlers import register_handlers, topics_handlers
 from gemini_service import create_gemini_client
+from handlers import register_handlers, topics_handlers
+from telethon import TelegramClient
 
 logging.basicConfig(
     format="[%(levelname)s %(asctime)s] %(name)s: %(message)s", level=logging.INFO
@@ -52,7 +53,7 @@ topics_handlers(bot_client, user_client, gemini_client)
 
 
 async def send_startup_message():
-    await bot_client.send_message(my_chat_id, "bot started ")
+    await bot_client.send_message(my_chat_id, "bot started click on /topics to see what topic we created for you. ")
 
 
 bot_client.loop.run_until_complete(send_startup_message())
