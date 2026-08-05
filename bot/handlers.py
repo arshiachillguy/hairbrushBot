@@ -1,42 +1,42 @@
-from bot_channels import CHANNELS
-from services import get_last_posts
-from telethon import TelegramClient, events
+from pathlib import Path
 
-# from telethon.client import buttons
+from bot_channels import CHANNELS
+from gemini_service import summarize_text
+from services import contains_forbidden_words, get_last_posts
+from telethon import TelegramClient, events
 from telethon.tl.custom import Button
+
+# to find forbidden_words.txt
+BASE_DIR = Path(__file__).resolve().parent
 
 
 ## just reply on /start command
 def register_handlers(client: TelegramClient):
     @client.on(events.NewMessage(pattern="/start"))
     async def start_handler(event):
-        await event.reply("hello buddy.")
-
+        await event.reply("hello buddy. ")
+        
+# remembers which posts we already summarized for each source 
+already_sent = {}
 
 ## show topics we have
-def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
+def topics_handlers(
+    bot_client: TelegramClient, user_client: TelegramClient, gemini_client
+):
 
-    # @bot_client.on(events.NewMessage(pattern="/topics"))
-    # async def all_topics_handlers(event):
-    #     await event.reply(
-    #         "select one topic : ",
-    #         buttons=[
-    #             [Button.inline("جنگ", data="t_war")],
-    #             [Button.inline("بیتکوین", data="t_BTC")],
-    #             [Button.inline("تکنولوژی", data="t_tech")],
-    #             [Button.inline("هوش مصنوعی", data="t_ai")],
-    #             [Button.inline("فوتبال", data="t_football")],
-    #             [Button.inline("فرمول1", data="t_f1")],
-    #         ],
-    #     )
-    #
-    #
+    # Now it reads this file once for all
+    with open(BASE_DIR / "forbidden_words.txt", "r", encoding="utf-8") as f:
+        forbidden_words = []
+        for line in f:
+            clean_line = line.strip()
+            forbidden_words.append(clean_line)
+            # print(repr(forbidden_words))
 
-    # Main categories 
+    # Main categories
     @bot_client.on(events.NewMessage(pattern="/topics"))
     async def topics_handler(event):
         await event.respond(
-            "Select a category:",
+            "یک دسته را انتخاب کنید:",
             buttons=[
                 [Button.inline("اتفاقات و حوادث", data="category_events")],
                 [Button.inline("اقتصاد", data="category_economy")],
@@ -45,23 +45,22 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-    #event     
+    # event
     @bot_client.on(events.CallbackQuery(pattern=b"category_events"))
     async def events_category_handler(event):
         await event.edit(
-            "Select a topic:",
+            "موضوع را انتخاب کنید:",
             buttons=[
                 [Button.inline("جنگ", data="events:war")],
                 [Button.inline("🔙بازگشت", data="back_to_categories")],
             ],
         )
 
-
-    #economic 
+    # economic
     @bot_client.on(events.CallbackQuery(pattern=b"category_economy"))
     async def economy_category_handler(event):
         await event.edit(
-            "Select a topic:",
+            "یک دسته را انتخاب کنید:",
             buttons=[
                 [Button.inline("ارز دیجیتال", data="economy:crypto")],
                 [Button.inline("بورس", data="economy:stock")],
@@ -70,11 +69,11 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-    #sports
+    # sports
     @bot_client.on(events.CallbackQuery(pattern=b"category_sports"))
     async def sports_category_handler(event):
         await event.edit(
-            "Select a topic:",
+            "موضوع را انتخاب کنید:",
             buttons=[
                 [Button.inline("فوتبال", data="sports:football")],
                 [Button.inline("فرمول یک", data="sports:f1")],
@@ -84,23 +83,24 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-    #technology
+    # technology
     @bot_client.on(events.CallbackQuery(pattern=b"category_technology"))
     async def Tech_topic(event):
         await event.edit(
-            "یکی از موضوعات زیر را انتخاب کنید : ",
+            "موضوع را انتخاب کنید:",
             buttons=[
                 [Button.inline("هوش مصنوعی ", data="technology:ai")],
                 [Button.inline("سخت افزار کامپیوتر ", data="technology:hardware")],
                 [Button.inline("برنامه نویسی", data="technology:programming")],
-                [Button.inline("🔙 بازگشت", data="back_topics")],
+                [Button.inline("🔙 بازگشت", data="back_to_categories")],
             ],
         )
+
     # back to the main category
     @bot_client.on(events.CallbackQuery(pattern=b"back_to_categories"))
     async def back_to_categories_handler(event):
         await event.edit(
-            "Select a category:",
+            "یک دسته را انتخاب کنید:",
             buttons=[
                 [Button.inline("اتفاقات و حوادث", data="category_events")],
                 [Button.inline("اقتصاد", data="category_economy")],
@@ -109,41 +109,65 @@ def topics_handlers(bot_client: TelegramClient, user_client: TelegramClient):
             ],
         )
 
-        # # whenever recieved query data started with pattern like that, callback will happen
-        # @bot_client.on(events.CallbackQuery(pattern=b"t_"))
-        # async def topic_callback(event):
-        #     await event.answer()
-
-        #     # converts byte to str
-        #     topic_id = event.data.decode("utf-8")
-
-        #     channel = CHANNELS[topic_id]["source"]
-
-        #     posts = await get_last_posts(user_client, channel, 10)
-
-        #     # every new post in a new message
-        #     for post in posts:
-        #         await event.respond(post)
-
-    @bot_client.on(events.CallbackQuery(pattern=b"(events|economy|technology|sports):"))    
+    @bot_client.on(events.CallbackQuery(pattern=b"(events|economy|technology|sports):"))
     async def topic_callback(event):
         await event.answer()
 
-        data = event.data.decode("utf-8")
-        
-        #it will separate topic from category 
-        category_id, topic_id = data.split(":")
+        wait_message = await event.respond("⏳ تا تخمه هارو بیاری اخبار آمادس...")
 
-        #put them next to eachother in topic 
-        topic = CHANNELS[category_id]["topics"][topic_id]
+        try:
+            data = event.data.decode("utf-8")
 
-        #bring the source of topic we want in above lines 
-        sources = topic["sources"]
+            # it will separate topic from category
+            category_id, topic_id = data.split(":")
 
-        #show every posts of every channels in one message 
-        for source in sources:
-            print("source :" , source)
-            posts = await get_last_posts(user_client, source, 10)
-            print("posts :" , len(posts))
-            for post in posts:
-                await event.respond(post)
+            # put them next to eachother in topic
+            topic = CHANNELS[category_id]["topics"][topic_id]
+
+            # bring the source of topic we want in above lines
+            sources = topic["sources"]
+
+            # We don't send channels output directly anymore so it goes this way
+            # Reminder: I haven't delete forbidden words dude. it's in the services.py! haha
+            all_posts = []
+
+            for source in sources:
+                print(f"Receiving POsts from source :{source}")
+
+                posts = await get_last_posts(user_client, source, 10)
+               
+                clean_posts = [
+                    post
+                    for post in posts
+                    if not contains_forbidden_words(post, forbidden_words)
+                ]
+                #only keeps posts we haven't sent before
+                if source not in already_sent:
+                    already_sent[source] = set()
+                    
+                new_posts = [
+                    post for post in clean_posts
+                    if post not in already_sent[source]
+                ]
+
+                for post in new_posts:
+                    already_sent[source].add(post)
+
+                if new_posts:
+                    all_posts.extend(new_posts)
+            # check already_sent list to make sure still we don't receive fresh news 
+            if not all_posts:
+                await wait_message.edit("خبر جدیدی منتشر نشده هنوز باید صبر کنیم ...")
+                return
+               
+            combined_text = "\n\n\n\n".join(all_posts)
+
+            summary = summarize_text(gemini_client, combined_text)
+
+            # Replace the 'Please wait' message with the summary result
+            await wait_message.edit(summary, parse_mode='html')
+
+        except Exception as e:
+            print(f"[ERROR] {type(e).__name__}: {e}")
+            await wait_message.edit("یبار دیگه تلاش کن خوشگله💋")
+            # ok honey i will try again .

@@ -8,13 +8,12 @@ CHANNELS = {
                     "NE_WG",
                     "FO_RK",
                     "khabari",
-                    # "war_channel_4",
+                    "Alibk3"
                     # "war_channel_5",
                 ],
             },
         },
     },
-
     "economy": {
         "name": "اقتصاد",
         "topics": {
@@ -24,11 +23,10 @@ CHANNELS = {
                     "analysis_bitcoin",
                     "Satoshi_GOLD_BTC",
                     "crypto_shekar",
-                    "SatoshiSchool",
+                    "SatoshiSchool"
                     # "crypto_channel_5",
                 ],
             },
-
             "stock": {
                 "name": "بورس",
                 "sources": [
@@ -39,7 +37,6 @@ CHANNELS = {
                     # "stock_channel_5",
                 ],
             },
-
             "forex": {
                 "name": "فارکس",
                 "sources": [
@@ -52,7 +49,6 @@ CHANNELS = {
             },
         },
     },
-
     "technology": {
         "name": "تکنولوژی",
         "topics": {
@@ -66,7 +62,6 @@ CHANNELS = {
                     # "ai_channel_5",
                 ],
             },
-
             "programming": {
                 "name": "برنامه نویسی ",
                 "sources": [
@@ -79,7 +74,6 @@ CHANNELS = {
             },
         },
     },
-
     "sports": {
         "name": "ورزش",
         "topics": {
@@ -93,7 +87,6 @@ CHANNELS = {
                     # "football_channel_5",
                 ],
             },
-
             "f1": {
                 "name": "فرمول یک",
                 "sources": [
@@ -104,7 +97,6 @@ CHANNELS = {
                     # "f1_channel_5",
                 ],
             },
-
             "ufc": {
                 "name": "UFC",
                 "sources": [
@@ -115,7 +107,6 @@ CHANNELS = {
                     # "ufc_channel_5",
                 ],
             },
-
             "basketball": {
                 "name": "بسکتبال",
                 "sources": [
@@ -129,11 +120,3 @@ CHANNELS = {
         },
     },
 }
-
-
-
-
-
-
-
-
