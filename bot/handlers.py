@@ -90,7 +90,6 @@ def topics_handlers(
             "موضوع را انتخاب کنید:",
             buttons=[
                 [Button.inline("هوش مصنوعی ", data="technology:ai")],
-                [Button.inline("سخت افزار کامپیوتر ", data="technology:hardware")],
                 [Button.inline("برنامه نویسی", data="technology:programming")],
                 [Button.inline("🔙 بازگشت", data="back_to_categories")],
             ],
@@ -130,6 +129,7 @@ def topics_handlers(
             # We don't send channels output directly anymore so it goes this way
             # Reminder: I haven't delete forbidden words dude. it's in the services.py! haha
             all_posts = []
+            post_by_source = {}
 
             for source in sources:
                 print(f"Receiving POsts from source :{source}")
@@ -150,14 +150,12 @@ def topics_handlers(
                     if post not in already_sent[source]
                 ]
 
-                for post in new_posts:
-                    already_sent[source].add(post)
-
                 if new_posts:
                     all_posts.extend(new_posts)
+                    post_by_source[source] = new_posts
             # check already_sent list to make sure still we don't receive fresh news 
             if not all_posts:
-                await wait_message.edit("خبر جدیدی منتشر نشده هنوز باید صبر کنیم ...")
+                await wait_message.edit(f"خبر جدیدی از {topic['name']} منتشر نشده، هنوز باید صبر کنیم ...")
                 return
                
             combined_text = "\n\n\n\n".join(all_posts)
@@ -166,6 +164,12 @@ def topics_handlers(
 
             # Replace the 'Please wait' message with the summary result
             await wait_message.edit(summary, parse_mode='html')
+
+
+            # only now after successful edit , mark posts as sent
+            for source, posts in post_by_source.items():
+                for post in posts:
+                    already_sent[source].add(post)
 
         except Exception as e:
             print(f"[ERROR] {type(e).__name__}: {e}")
