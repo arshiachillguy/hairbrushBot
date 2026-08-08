@@ -14,10 +14,20 @@ BASE_DIR = Path(__file__).resolve().parent
 def register_handlers(client: TelegramClient):
     @client.on(events.NewMessage(pattern="/start"))
     async def start_handler(event):
-        await event.reply("hello buddy. ")
-        
-# remembers which posts we already summarized for each source 
+        await event.respond(
+            "به ربات خوش اومدی",
+            buttons=[
+                [
+                    Button.text("📰 موضوعات"),
+                    Button.text("ℹ️ github link"),
+                ]
+            ],
+        )
+
+
+# remembers which posts we already summarized for each source
 already_sent = {}
+
 
 ## show topics we have
 def topics_handlers(
@@ -32,7 +42,13 @@ def topics_handlers(
             forbidden_words.append(clean_line)
             # print(repr(forbidden_words))
 
+     #about
+    @bot_client.on(events.NewMessage(pattern="ℹ️ github link"))
+    async def about_handler(event):
+         await event.respond("لینک گیت هاب : https://github.com/arshiachillguy/NewsBot")
+
     # Main categories
+    @bot_client.on(events.NewMessage(pattern="📰 موضوعات"))
     @bot_client.on(events.NewMessage(pattern="/topics"))
     async def topics_handler(event):
         await event.respond(
@@ -42,6 +58,7 @@ def topics_handlers(
                 [Button.inline("اقتصاد", data="category_economy")],
                 [Button.inline("تکنولوژی", data="category_technology")],
                 [Button.inline("ورزش", data="category_sports")],
+                [Button.inline("سلامت و سبک زندگی",data="category_health")]
             ],
         )
 
@@ -90,11 +107,22 @@ def topics_handlers(
             "موضوع را انتخاب کنید:",
             buttons=[
                 [Button.inline("هوش مصنوعی ", data="technology:ai")],
-                [Button.inline("سخت افزار کامپیوتر ", data="technology:hardware")],
                 [Button.inline("برنامه نویسی", data="technology:programming")],
                 [Button.inline("🔙 بازگشت", data="back_to_categories")],
             ],
         )
+
+    # health
+    @bot_client.on(events.CallbackQuery(pattern=b"category_health"))
+    async def heath_topic(event):
+        await event.edit(
+            "موضوع را انتخاب کنید : ",
+            buttons=[
+                [Button.inline("ورزش و سلامت بدن",data="health:wellness")],
+                [Button.inline("🔙 بازگشت", data="back_to_categories")]
+            ]
+        )
+        
 
     # back to the main category
     @bot_client.on(events.CallbackQuery(pattern=b"back_to_categories"))
@@ -106,10 +134,11 @@ def topics_handlers(
                 [Button.inline("اقتصاد", data="category_economy")],
                 [Button.inline("تکنولوژی", data="category_technology")],
                 [Button.inline("ورزش", data="category_sports")],
+                [Button.inline("سلامت و سبک زندگی",data="category_health")]
             ],
         )
 
-    @bot_client.on(events.CallbackQuery(pattern=b"(events|economy|technology|sports):"))
+    @bot_client.on(events.CallbackQuery(pattern=b"(events|economy|technology|sports|health):"))
     async def topic_callback(event):
         await event.answer()
 
@@ -130,42 +159,47 @@ def topics_handlers(
             # We don't send channels output directly anymore so it goes this way
             # Reminder: I haven't delete forbidden words dude. it's in the services.py! haha
             all_posts = []
+            post_by_source = {}
 
             for source in sources:
                 print(f"Receiving POsts from source :{source}")
 
                 posts = await get_last_posts(user_client, source, 10)
-               
+
                 clean_posts = [
                     post
                     for post in posts
                     if not contains_forbidden_words(post, forbidden_words)
                 ]
-                #only keeps posts we haven't sent before
+                # only keeps posts we haven't sent before
                 if source not in already_sent:
                     already_sent[source] = set()
-                    
-                new_posts = [
-                    post for post in clean_posts
-                    if post not in already_sent[source]
-                ]
 
-                for post in new_posts:
-                    already_sent[source].add(post)
+                new_posts = [
+                    post for post in clean_posts if post not in already_sent[source]
+                ]
 
                 if new_posts:
                     all_posts.extend(new_posts)
-            # check already_sent list to make sure still we don't receive fresh news 
+                    post_by_source[source] = new_posts
+            # check already_sent list to make sure still we don't receive fresh news
             if not all_posts:
-                await wait_message.edit("خبر جدیدی منتشر نشده هنوز باید صبر کنیم ...")
+                await wait_message.edit(
+                    f"خبر جدیدی از {topic['name']} منتشر نشده، هنوز باید صبر کنیم ..."
+                )
                 return
-               
+
             combined_text = "\n\n\n\n".join(all_posts)
 
             summary = summarize_text(gemini_client, combined_text)
 
             # Replace the 'Please wait' message with the summary result
-            await wait_message.edit(summary, parse_mode='html')
+            await wait_message.edit(summary, parse_mode="html")
+
+            # only now after successful edit , mark posts as sent
+            for source, posts in post_by_source.items():
+                for post in posts:
+                    already_sent[source].add(post)
 
         except Exception as e:
             print(f"[ERROR] {type(e).__name__}: {e}")
