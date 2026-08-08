@@ -142,7 +142,7 @@ def topics_handlers(
     async def topic_callback(event):
         await event.answer()
 
-        wait_message = await event.respond("⏳ تا تخمه هارو بیاری اخبار آمادس...")
+        wait_message = await event.respond("⏳ یکم صبر کن تا اخبارو بیارم  برات ")
 
         try:
             data = event.data.decode("utf-8")
@@ -203,5 +203,4 @@ def topics_handlers(
 
         except Exception as e:
             print(f"[ERROR] {type(e).__name__}: {e}")
-            await wait_message.edit("یبار دیگه تلاش کن خوشگله💋")
-            # ok honey i will try again .
+            await wait_message.edit("ی بار دیگه تلاش کن.")
