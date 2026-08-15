@@ -34,8 +34,8 @@ pip install -r requirements.txt
 
 1. Clone the repository:
    ```bash
-   git clone <your-repo-url>
-   cd <your-repo-folder>
+   git clone https://github.com/arshiachillguy/NewsBot
+   cd NewsBot
    ```
 2. Install dependencies:
    ```bash
